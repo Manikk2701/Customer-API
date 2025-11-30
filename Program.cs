@@ -6,6 +6,7 @@ using Microsoft.Build.Experimental;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using Microsoft.AspNetCore.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<CustomerAPIContext>(options =>
@@ -15,6 +16,7 @@ builder.Services.AddDbContext<CustomerAPIContext>(options =>
 
 builder.Services.AddControllers();
 
+// Configure JWT Settings
 var jwtsettings = new JwtSettings();
 builder.Configuration.GetSection("JwtSettings").Bind(jwtsettings);
 builder.Services.AddSingleton(jwtsettings);
@@ -38,6 +40,17 @@ builder.Services.AddAuthentication(options =>
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtsettings.SecretKey)),
         };
     });
+
+//Configure Rate Limiting
+builder.Services.AddRateLimiter(options =>
+{
+    options.AddConcurrencyLimiter("Concurrency", opt =>
+    {
+        opt.PermitLimit = 10;
+        opt.QueueProcessingOrder = System.Threading.RateLimiting.QueueProcessingOrder.OldestFirst;
+        opt.QueueLimit = 4;
+    });
+});
 
 
 var app = builder.Build();

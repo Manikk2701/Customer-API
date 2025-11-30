@@ -3,6 +3,7 @@ using CustomerAPI.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -13,6 +14,7 @@ namespace CustomerAPI.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [EnableRateLimiting("Concurrency")]
     public class CustomersController : ControllerBase
     {
         private readonly CustomerAPIContext _context;
@@ -32,6 +34,7 @@ namespace CustomerAPI.Controllers
 
         // GET: api/Customers/5
         [HttpGet("{id}")]
+        [Authorize]
         public async Task<ActionResult<Customer>> GetCustomer(int id)
         {
             var customer = await _context.Customer.FindAsync(id);
